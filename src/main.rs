@@ -10,7 +10,14 @@ use cli::Command;
 
 fn main() {
     match cli::parse() {
-        Command::Calculate(inputs) => println!("{:.4}", inputs.break_even_rate(inputs.years)),
+        Command::Calculate(inputs) => {
+            let rate = inputs.break_even_rate(inputs.years);
+            if !rate.is_finite() || rate <= 0.0 {
+                eprintln!("错误: 结果超出计算范围，请检查输入");
+                process::exit(1);
+            }
+            println!("{rate:.4}");
+        }
         Command::Interactive(inputs) => run_tui(inputs),
     }
 }

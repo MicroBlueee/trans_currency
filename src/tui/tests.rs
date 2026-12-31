@@ -23,6 +23,25 @@ fn screen(app: &App, width: u16, height: u16) -> String {
 }
 
 #[test]
+fn both_rates_cross_zero_but_stop_before_minus_one_hundred() {
+    let mut app = App::new(None);
+    enter(&mut app, [KeyCode::Char('6')]);
+    for index in [1, 2] {
+        enter(&mut app, [KeyCode::Tab, KeyCode::Char('0'), KeyCode::Down]);
+        assert_eq!(app.value(index), Some(-0.1));
+        enter(&mut app, [KeyCode::Up]);
+        assert_eq!(app.fields[index], "0");
+        enter(&mut app, "-99.9".chars().map(KeyCode::Char));
+        enter(&mut app, [KeyCode::Down]);
+        assert_eq!(app.value(index), Some(-99.9));
+    }
+    assert!(screen(&app, 79, 25).contains("6.0000"));
+    enter(&mut app, "-100".chars().map(KeyCode::Char));
+    assert!(app.inputs().is_none());
+    assert!(screen(&app, 79, 25).contains("-100%"));
+}
+
+#[test]
 fn aligned_inputs_keep_the_cursor_on_the_edited_digit() {
     let mut terminal = Terminal::new(TestBackend::new(79, 25)).unwrap();
     let mut app = App::new(None);

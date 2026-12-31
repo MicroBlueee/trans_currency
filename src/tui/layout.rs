@@ -60,11 +60,7 @@ pub(super) fn draw(frame: &mut Frame, app: &App) {
             let index = (0..app.fields.len())
                 .find(|&index| app.value(index).is_none())
                 .unwrap();
-            let requirement = if matches!(index, 0 | 3) {
-                "须大于 0"
-            } else {
-                "须为非负数"
-            };
+            let requirement = super::app::KINDS[index].requirement();
             frame.render_widget(
                 Paragraph::new(format!(" {}{requirement}", LABELS[index])).yellow(),
                 inner,

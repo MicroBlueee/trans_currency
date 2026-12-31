@@ -1,7 +1,13 @@
-use crate::calculator::{Inputs, parse_number};
+use crate::calculator::{Inputs, NumberKind};
 use crossterm::event::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 
 const STEPS: [f64; 4] = [0.01, 0.1, 0.1, 0.25];
+pub(super) const KINDS: [NumberKind; 4] = [
+    NumberKind::Positive,
+    NumberKind::InterestPercent,
+    NumberKind::InterestPercent,
+    NumberKind::Positive,
+];
 
 pub(super) struct App {
     pub(super) fields: [String; 4],
@@ -31,7 +37,7 @@ impl App {
     }
 
     pub(super) fn value(&self, index: usize) -> Option<f64> {
-        parse_number(&self.fields[index], index == 0 || index == 3)
+        KINDS[index].parse(&self.fields[index])
     }
 
     pub(super) fn inputs(&self) -> Option<Inputs> {
@@ -53,14 +59,13 @@ impl App {
         let step = STEPS[self.focus];
         let value = self.value(self.focus).unwrap_or(0.0);
         let next = if increase { value + step } else { value - step };
-        if !next.is_finite() || (next <= 0.0 && matches!(self.focus, 0 | 3)) {
+        let formatted = format!("{next:.10}");
+        let next = formatted.trim_end_matches('0').trim_end_matches('.');
+        if KINDS[self.focus].parse(next).is_none() {
             return;
         }
         let field = &mut self.fields[self.focus];
-        *field = format!("{:.10}", next.max(0.0))
-            .trim_end_matches('0')
-            .trim_end_matches('.')
-            .to_owned();
+        *field = if next == "-0" { "0" } else { next }.to_owned();
         self.cursor = field.len();
         self.replace = true;
     }
